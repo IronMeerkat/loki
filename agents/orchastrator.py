@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel
 
+from agents.prompt_engineer import delegate_to_prompt_engineer
 from tools.human_in_loop import request_human_intervention
 from tools.load_mcps import mcp_tools
 from utils.llm_models import orchastrator_model
@@ -15,7 +16,7 @@ from utils.prompts import orchastrator_prompt
 
 logger = getLogger(__name__)
 
-tools = [*mcp_tools, request_human_intervention]
+tools = [*mcp_tools, request_human_intervention, delegate_to_prompt_engineer]
 model = orchastrator_model.bind_tools(tools)
 
 

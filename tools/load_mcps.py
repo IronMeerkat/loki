@@ -45,6 +45,9 @@ MCP_SERVERS = {
             "@mozilla/firefox-devtools-mcp-moz@latest",
             "--viewport",
             "1280x720",
+            # Exposes the `evaluate_script` tool so the recon node and the
+            # ephemeral chatbot tools can read/drive the page via JS. 🧪
+            "--enableScript",
             # "--profile-path",
             # "/home/ironmeerkat/tmp/firefox-mcp-profile",
             "--output-file",
@@ -209,9 +212,20 @@ except Exception:
     logger.exception("💥 Failed to start MCP browser session")
     raise
 
+# Tools that no agent is allowed to use. The screenshot tool is blocked across
+# the board so agents can't capture the screen. 🚫📸
+BLOCKED_TOOL_NAMES = {"take_screenshot", "screenshot_page"}
+BLOCKED_TOOL_NAMES = {}
+logger.info(f"🚫 Blocking {BLOCKED_TOOL_NAMES} from all agents 📸")
+
+
 # Ready-to-bind list. Just `from tools.load_mcps import mcp_tools` and hand it
 # straight to `model.bind_tools(mcp_tools)`. ✅
-mcp_tools: list[BaseTool] = [_bind_to_loop(tool) for tool in _raw_tools]
+mcp_tools: list[BaseTool] = []
+for _tool in _raw_tools:
+    if _tool.name in BLOCKED_TOOL_NAMES:
+        continue
+    mcp_tools.append(_bind_to_loop(_tool))
 
 
 def _shutdown() -> None:

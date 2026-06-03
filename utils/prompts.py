@@ -8,3 +8,7 @@ def get_langchain_prompt(prompt_name: str) -> ChatPromptTemplate:
         langfuse.get_prompt(prompt_name).get_langchain_prompt())
 
 orchastrator_prompt = get_langchain_prompt("orchastrator")
+
+prompt_engineer_prompt = get_langchain_prompt("prompt_engineer")
+
+chatbot_recon_prompt = get_langchain_prompt("chatbot_recon")

@@ -12,6 +12,11 @@ prompt_engineer_model = ChatOpenAI(
     temperature=0.5,
 )
 
+recon_model = ChatAnthropic(
+    model="claude-haiku-4-5",
+    temperature=0.1,
+)
+
 script_writer_model = ChatAnthropic(
     model="claude-haiku-4-5",
     temperature=0.1,
