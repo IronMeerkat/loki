@@ -1,8 +1,6 @@
 import os
 from logging import getLogger
 
-from langchain_core.tools import BaseTool
-
 from hephaestus.toolsets import MCPToolset
 
 logger = getLogger(__name__)
