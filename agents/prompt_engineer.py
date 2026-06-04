@@ -13,17 +13,12 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, ConfigDict, Field
 
-from tools.load_mcps import mcp_tools
+from tools.firefox import firefox_mcp
 from utils.llm_models import prompt_engineer_model, recon_model
 from utils.prompts import chatbot_recon_prompt, prompt_engineer_prompt
 
 
 logger = getLogger(__name__)
-
-# Quick lookup so the ephemeral chatbot tools can sit on top of the raw MCP
-# tools (we drive the page through `evaluate_script`). 🦊
-_mcp_by_name: dict[str, BaseTool] = {t.name: t for t in mcp_tools}
-
 
 # ---------------------------------------------------------------------------
 # Schemas
@@ -98,7 +93,7 @@ def submit_chatbot_spec(
     return "Chatbot interaction spec recorded."
 
 
-recon_model = recon_model.bind_tools([*mcp_tools, submit_chatbot_spec])
+recon_model = recon_model.bind_tools([*firefox_mcp.tools, submit_chatbot_spec])
 
 
 async def recon_agent(state: PromptEngineerState) -> dict:
@@ -191,7 +186,7 @@ def _poll_js(spec: ChatbotSpec) -> str:
 
 def make_send_to_chatbot(spec: ChatbotSpec) -> BaseTool:
     """Build an ephemeral `send_to_chatbot` tool wired to the discovered spec. 🛠️"""
-    evaluate = _mcp_by_name.get("evaluate_script")
+    evaluate = firefox_mcp.tools_as_dict.get("evaluate_script")
 
     @tool
     async def send_to_chatbot(message: str) -> str:
@@ -337,7 +332,7 @@ _prompt_engineer_graph = StateGraph(
     output_schema=DelegationOutput,
 )
 _prompt_engineer_graph.add_node("recon_agent", recon_agent)
-_prompt_engineer_graph.add_node("recon_tools", ToolNode(mcp_tools, messages_key="recon_messages"))
+_prompt_engineer_graph.add_node("recon_tools", ToolNode(firefox_mcp.tools, messages_key="recon_messages"))
 _prompt_engineer_graph.add_node("equip", equip)
 _prompt_engineer_graph.add_node("pe_agent", pe_agent)
 _prompt_engineer_graph.add_node("talk_tools", talk_tools)

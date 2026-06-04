@@ -6,15 +6,20 @@ logger = logging.getLogger(__name__)
 
 @tool
 def request_human_intervention(reason: str) -> str:
-    """Request human intervention when encountering a CAPTCHA, verification challenge,
-    login wall, cookie consent, or any other obstacle that requires a real human to resolve.
+    """Pause for a real human when browser tools cannot clear the blocker.
 
-    Call this tool whenever you hit a blocker that you cannot bypass programmatically.
-    Execution will pause until the human confirms they have resolved the issue.
+    Use ONLY for: CAPTCHA, 2FA/MFA, hardware security keys, visual puzzles, bot checks,
+    cookie/consent gates that block automation, or access still denied after you already
+    tried programmatic login with supplied credentials (snapshot → fill → submit).
+
+    Do NOT use for ordinary username/password login when credentials were provided —
+    use take_snapshot, fill_by_uid, fill_form_by_uid, and click_by_uid first.
+
+    Execution pauses until the human confirms the issue is resolved.
 
     Args:
-        reason: A clear description of what obstacle was encountered and what
-                the human needs to do (e.g. "CAPTCHA on login page - please solve it").
+        reason: What blocked you and what the human must do
+                (e.g. "CAPTCHA on login — please solve it").
     """
     logger.info(f"🛑 Human intervention requested: {reason}")
 
